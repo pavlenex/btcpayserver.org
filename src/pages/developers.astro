@@ -1,0 +1,71 @@
+---
+import Layout from '../components/Layout.astro'
+import Icon from '../components/Icon.astro'
+import Video from '../components/Video.astro'
+import PluginBuilder from '../components/PluginBuilder.astro'
+import {guides,plugins,template} from '../data/en'
+const api=guides+'Developers/api/'
+const curl = [
+'curl --fail-with-body --silent --show-error \\',
+'  -H "Authorization: token $API_KEY" \\',
+'  -H "Content-Type: application/json" \\',
+'  --data \'{"amount":"24.00","currency":"USD"}\' \\',
+'  "$BTCPAY_URL/api/v1/stores/$STORE_ID/invoices"'
+].join('\n')
+---
+<Layout title="Developers | BTCPay Server" description="Create an invoice with the Greenfield API or build a BTCPay Server plugin from the official .NET template.">
+<section class="opening"><div class="wrap section">
+<h1>Build with BTCPay.</h1>
+<p class="lead">Use the Greenfield API to take payments in your app. Build a plugin to add features inside BTCPay Server.</p>
+<div class="actions"><a href="#api" class="btn small">Integrate BTCPay</a><a href="#build" class="link">Build a plugin</a></div>
+</div></section>
+<section id="api">
+<div class="wrap two section">
+<div>
+<h2>Create an invoice.</h2>
+<p class="lead">Send the amount and currency from your backend. Redirect the buyer to the <code>checkoutLink</code> in the response.</p>
+<p>Set <code>BTCPAY_URL</code>, <code>STORE_ID</code> and <code>API_KEY</code> in your server environment. Give the key only the permissions your app needs.</p>
+<div class="actions"><a href={api+'examples/'} class="link">Code examples</a><a href={guides+'API/Greenfield/v1/'} class="link">API reference</a></div>
+</div>
+<div>
+<div class="snippet"><div>cURL <button data-copy="example" aria-live="polite">Copy request</button></div><pre id="example">{curl}</pre></div>
+<details><summary>Handle a payment webhook <Icon name="down"/></summary>
+<p>Subscribe to <code>InvoiceSettled</code>. Verify the <code>BTCPay-Sig</code> signature against the raw request body with your webhook secret. Check the invoice, amount and store before fulfilling the order. Ignore repeat deliveries.</p>
+<a class="link" href={api}>Integration guide</a></details>
+</div>
+</div>
+</section>
+<section id="build" class="wrap section two">
+<div>
+<h2>Build a plugin.</h2>
+<p class="lead">Describe what you want to add. Pick the parts of BTCPay you need, then copy the brief into your coding agent.</p>
+<div class="actions"><a class="link" href={template}>Plugin template</a><a href={guides+'Developers/plugins/'} class="link">Developer guide</a></div>
+<div class="actions"><Video film="build" label="Watch a plugin take shape"/></div>
+</div>
+<PluginBuilder inline/>
+</section>
+<div class="wrap explore"><a class="link" href={plugins}>Explore existing plugins</a></div>
+</Layout>
+<style>
+.opening{background:linear-gradient(180deg,var(--surface) 0%,var(--bg) 100%)}
+.opening p{max-width:48ch}
+#api{
+ position:relative;isolation:isolate;overflow:hidden;
+ background:var(--band-bg);color:#f4f5f7;
+ border-block:1px solid var(--band-border);
+}
+#api h2{color:#ffffff}
+#api .link{color:#78d984}
+#api p{color:#b4bac4;margin-block:22px}
+#api code{background:rgb(255 255 255 / .08);padding:2px 6px;border-radius:6px;color:#edf0f3}
+.snippet{padding:24px;border-radius:16px;background:#09090b;border:1px solid #262930;overflow:hidden}
+.snippet div,summary{display:flex;align-items:center;justify-content:space-between;font-weight:600}
+.snippet div{color:#78d984;font-size:15px;margin-bottom:20px}
+.snippet button{padding:5px 12px;border-radius:8px;font-size:13px;font-weight:580;color:#e6eaef;background:#16181e;border:1px solid #2d313b;transition:border-color .15s,background .15s}
+.snippet button:hover{border-color:#78d984;background:#1d2028}
+.snippet pre{color:#e6eaef}
+details{margin-top:24px}
+details summary{color:#f2f7f4}
+.explore{padding-bottom:72px}
+@media(min-width:761px){#api .two,#build{grid-template-columns:43% minmax(0,1fr)}}
+</style>

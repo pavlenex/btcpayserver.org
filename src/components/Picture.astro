@@ -1,0 +1,6 @@
+---
+interface Props {id:string;alt:string;wide?:boolean}
+const {id,alt,wide}=Astro.props
+const src='/media/'+id+'-'
+---
+<img class="photo" src={src+'600.webp'} srcset={src+'600.webp 600w, '+src+(wide?'1500.webp 1500w':'960.webp 960w')} sizes={wide?'(max-width: 1280px) 100vw, 1280px':'(max-width: 740px) 90vw, 34vw'} loading="lazy" decoding="async" width={wide?1500:960} height={wide?760:640} alt={alt}/>

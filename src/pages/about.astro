@@ -1,0 +1,75 @@
+---
+import Layout from '../components/Layout.astro'
+import Foundation from '../components/Foundation.astro'
+import Video from '../components/Video.astro'
+import Picture from '../components/Picture.astro'
+import Icon from '../components/Icon.astro'
+import {guides} from '../data/en'
+import {getPeople} from '../lib/people'
+const people=getPeople()
+---
+<Layout title="The people behind BTCPay Server" description="Watch My Trust In You Is Broken, meet the contributors who have built BTCPay Server since 2017, and find a way to contribute.">
+<section id="documentary" class="origin"><div class="wrap section">
+<h1>My Trust In You Is Broken</h1>
+<p class="lead">In 2017, Nicolas Dorier set out to build a payment processor that anyone could run. Parker Worthington’s film follows the people who took that idea from a GitHub repository to shop counters around the world.</p>
+<figure><Picture id="documentary" alt="Poster for the BTCPay Server documentary" wide/><Video film="documentary" label="Watch the documentary" large/></figure>
+</div></section>
+<section id="contributors" class="people"><div class="wrap section">
+<h2>The people behind BTCPay.</h2>
+<p class="lead">Hundreds of contributors have helped build BTCPay Server since 2017. They write code, translate the software and help businesses accept bitcoin around the world.</p>
+{people.length>0&&<><a href="#join" class="sr-skip">Skip contributor list</a>
+<ul id="people-grid" aria-label="GitHub contributors">{people.map((p,i)=><li class={i>=48?'extra':undefined}><a href={'https://github.com/'+p.login} aria-label={p.login} title={p.login}>
+{p.photo?<img width="44" height="44" loading="lazy" decoding="async" src={'/avatar-'+p.id+'.webp'} alt=""/>:<b>{p.login[0].toUpperCase()}</b>}
+</a></li>)}<li class="join-slot"><a href={guides+'Contribute/'} aria-label="Join the contributors" title="Become a contributor"><Icon name="plus" size={18}/></a></li></ul>
+<button type="button" class="link show-more" id="more-people" aria-expanded="false">Show all {people.length} contributors</button></>}
+<div class="actions"><a class="link" href="https://github.com/btcpayserver/btcpayserver/graphs/contributors">All contributors on GitHub</a></div>
+</div></section>
+<section id="join" class="wrap two section join">
+<h2>How you can help</h2>
+<div><p class="lead">Found a confusing instruction? Tell us where you got stuck. You can also test a release, translate the app or help another merchant get set up.</p>
+<div class="actions"><a class="btn small" href={guides+'Contribute/'}>Contribute</a>
+<a class="link" href="https://chat.btcpayserver.org/">Join the chat</a></div></div>
+</section>
+<Foundation/>
+</Layout>
+<script>
+const pbtn=document.querySelector<HTMLButtonElement>('#more-people')
+const pgrid=document.querySelector('#people-grid')
+if(pbtn&&pgrid){
+ const label=pbtn.textContent
+ pbtn.onclick=()=>{
+  const open=pgrid.classList.toggle('expanded')
+  pbtn.setAttribute('aria-expanded',String(open))
+  pbtn.textContent=open?'Show fewer':label
+ }
+}
+</script>
+<style>
+.people{text-align:center;border-bottom:1px solid var(--line)}
+.people p{margin-inline:auto;max-width:56ch}
+.people .actions{justify-content:center}
+ul{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:8px;margin:48px 0 36px;content-visibility:auto;contain-intrinsic-size:auto 960px}
+ul a{display:block;position:relative;border-radius:50%}
+ul a:is(:hover,:focus-visible){z-index:2}
+ul img,ul b,.join-slot a{border-radius:50%;width:100%;height:auto;aspect-ratio:1;display:grid;place-items:center;font-size:14px;font-weight:620;color:var(--body);background:var(--surface);border:1px solid var(--line);transition:transform .18s,border-color .18s,color .18s}
+.join-slot a{border-style:dashed;border-color:var(--border);color:var(--green)}
+ul a:is(:hover,:focus-visible) img,ul a:is(:hover,:focus-visible) b,.join-slot a:is(:hover,:focus-visible){transform:scale(1.18);border-color:var(--green)}
+.origin{
+ position:relative;isolation:isolate;overflow:hidden;
+ background:var(--band-bg);color:#f4f5f7;
+ border-bottom:1px solid var(--band-border);
+}
+.origin h1{color:#ffffff}
+.origin p{color:#b4bac4;max-width:63ch}
+figure{margin-top:42px;overflow:hidden;position:relative;aspect-ratio:16/9;border-radius:20px;border:1px solid rgb(255 255 255 / .12)}
+figure :global(img){transition:transform .4s}
+figure:hover :global(img){transform:scale(1.025)}
+figure :global(a){position:absolute;bottom:7%;left:5%;font-size:clamp(15px,1.4vw,20px);z-index:1}
+figure :global(a)::after{content:'';position:absolute;inset:-600px -1200px}
+.show-more{display:none;margin:0 auto 12px;font-size:15px}
+.join{border-bottom:1px solid var(--line)}
+@media(max-width:620px){ul{grid-template-columns:repeat(auto-fill,minmax(36px,1fr));gap:6px;margin-block:30px 18px}
+ul:not(.expanded) .extra{display:none}
+.show-more{display:inline-flex}
+figure{aspect-ratio:auto;display:grid;gap:15px;justify-items:start}figure :global(img){height:auto;aspect-ratio:16/9}figure :global(a){position:static}figure :global(a)::after{inset:0}}
+</style>

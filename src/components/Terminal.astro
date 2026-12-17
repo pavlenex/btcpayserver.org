@@ -1,0 +1,71 @@
+---
+import QR from './QR.astro'
+import Icon from './Icon.astro'
+import {guides} from '../data/en'
+---
+<section id="in-person">
+<div class="wrap two">
+<div class="words">
+<h2>Accept bitcoin in person.</h2>
+<p class="lead">Enter the amount, let your customer scan the QR code and get paid. Works on phones, tablets and payment terminals.</p>
+<div class="actions"><a class="btn small" href={guides+'Apps/#point-of-sale-app'}>Set up Point of Sale</a></div>
+</div>
+<div class="equipment">
+<div class="terminal" role="group" aria-label="Point of Sale demo">
+<div class="printer"><i></i><div class="roll"><div class="paper">FORMA COFFEE<br/>* * * * * * * * * *<br/>Bitcoin<br/><b class="total"></b><br/>PAID<br/>Thank you!</div></div></div>
+<div class="glass">
+<div class="touch">
+<div class="pos-title"><Icon name="coffee" size={19}/> Forma Coffee</div>
+<div class="keypad">
+<output aria-label="Sale amount">$0.00</output>
+<div class="keys">{['1','2','3','4','5','6','7','8','9','C','0','delete'].map(k=><button data-key={k} aria-label={k==='delete'?'Delete digit':k==='C'?'Clear':k}>{k==='delete'?<Icon name="delete" size={20}/>:k}</button>)}</div>
+<button class="charge" disabled>Charge</button>
+</div>
+<div class="scan" hidden><b class="total"></b><QR/><button class="receive">Simulate payment</button><button class="cancel">Cancel</button></div>
+<div class="result" hidden><div class="done"><Icon name="check" size={42}/></div><b class="total"></b><span role="status">Payment received</span><button class="new">New sale</button></div>
+</div>
+<div class="indicator"></div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<script>import '../scripts/terminal'</script>
+<style>
+#in-person{
+ position:relative;isolation:isolate;overflow:hidden;
+ background:linear-gradient(180deg,var(--surface) 0%,var(--bg) 100%);
+ border-block:1px solid var(--line);
+}
+.equipment{display:grid;place-items:center;position:relative;padding:144px 0 84px;perspective:1600px}
+.terminal{position:relative;width:300px;border-radius:34px 34px 38px 38px;background:linear-gradient(100deg,#595d5a,#27282b 12%,#151619 88%,#3a3d40);padding:6px;border:1px solid #111314;box-shadow:inset 0 1px 4px #ffffff88,1px 4px #141514,3px 8px #3f4143,7px 14px #181a19,16px 32px 36px -6px rgb(0 0 0 / .42),36px 56px 70px -14px rgb(0 0 0 / .34);transform:rotateX(7deg) rotateY(-10deg) rotateZ(4deg);transition:transform .85s cubic-bezier(.15,.83,.3,1)}
+:global(:root[data-theme="dark"]) .terminal{box-shadow:inset 0 1px 4px #ffffff66,1px 4px #0b0c0b,3px 8px #2c2e2d,7px 14px #0d0f0e,22px 42px 60px -8px rgb(0 0 0 / .88)}
+.equipment:not(.entered) .terminal{transform:translateY(50px) rotateY(-26deg) rotateZ(14deg)}
+.terminal:focus-within,.terminal:hover{transform:rotate(0)}
+.terminal:before{content:'';position:absolute;left:-4px;top:147px;width:4px;height:53px;border-radius:3px;background:linear-gradient(#999,#191919 10%,#383838 88%,#0d0d0d)}
+.printer{height:84px;position:relative;border-radius:28px 28px 9px 9px;background:linear-gradient(180deg,#ff9854,#ec641e 52%,#ce4306 98%);box-shadow:inset 1px 2px 6px #ffb078,inset -2px -3px 4px #a33a0c;margin-bottom:4px;display:grid;place-items:center}
+.printer:after{content:'';position:absolute;top:32px;width:79%;height:8px;background:#1a1109;border-radius:4px;box-shadow:0 -4px 0 #a63706,0 2px 2px #ffb581}
+.printer i{width:37px;height:4px;background:#9028006b;border-radius:3px;box-shadow:0 1px #ffbb8877;transform:translateY(21px)}
+.roll{position:absolute;top:-124px;height:160px;overflow:hidden;width:70%;z-index:1;filter:drop-shadow(0 8px 12px rgb(0 0 0 / .25))}
+.paper{position:absolute;inset:0;text-align:center;padding:12px 0;background:linear-gradient(175deg,#fcfbf7,white 62%,#e2d4c8);color:#121714;font:13px/1.38 monospace;letter-spacing:1px;transform:translateY(102%);clip-path:polygon(0 3%,8% 1%,16% 3%,24% 1%,32% 3%,40% 1%,48% 3%,56% 1%,64% 3%,72% 1%,80% 3%,88% 1%,96% 3%,100% 2%,100% 100%,0 100%)}
+.printed .paper{transform:none;animation:feed 1.05s cubic-bezier(.22,1,.36,1)}
+@keyframes feed{from{transform:translateY(101%)}}.glass{border-radius:8px 8px 30px 30px;padding:13px 10px 8px;background:linear-gradient(125deg,#393b3e,#121214 37%);box-shadow:inset 1px 0 1px #999,inset -2px 0 #050505}
+.touch{--qr:158px;background:#ffffff;color:#101512;border-radius:6px;overflow:hidden;height:380px;padding:16px;text-align:center;display:flex;flex-direction:column}
+.indicator{width:54px;height:3px;margin:12px auto 4px;background:#646465;border-radius:3px}
+.pos-title,.keys button,.done{display:flex;justify-content:center;align-items:center;gap:8px}
+.pos-title{font-size:15px;font-weight:650;color:#101512}
+output,.total{display:block;font-size:32px;letter-spacing:-.05em;line-height:1.2;font-weight:620;margin-block:18px;font-variant-numeric:tabular-nums;color:#101512}
+.paper b.total{font-size:16px;margin-block:4px}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.keys button{height:44px;background:#f0f3f0;color:#171c18;font-weight:560;font-size:19px;border-radius:9px}
+.keys button:is(:hover,:active,.pressed){background:#c9ebbf}
+.charge,.receive,.new{background:#167a42;color:#fff;font-weight:620;width:100%;padding:11px 4px;border-radius:10px;margin-top:12px}
+.charge:disabled{background:#e2ebe2;color:#43584d}
+.scan .total{margin:12px 0 8px}
+.cancel{margin-top:5px;font-size:14px;padding:5px;color:#3d4a42}
+.result{margin:auto 0}.result .total{margin-bottom:4px}.result button{margin-top:42px}
+.done{border-radius:50%;background:#dbf5d7;color:#167a42;width:76px;height:76px;margin:0 auto}
+@media(max-width:760px){.words{padding-top:var(--gap)}.equipment{padding-top:140px}.terminal{transform:rotateX(5deg) rotateY(-8deg) rotateZ(3deg)}}
+@media(max-width:350px){.equipment{transform:scale(.9)}}
+@media(prefers-reduced-motion:reduce){.terminal,.equipment:not(.entered) .terminal{transform:none}}
+</style>

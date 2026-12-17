@@ -1,0 +1,19 @@
+---
+import Layout from '../components/Layout.astro'
+import {guides} from '../data/en'
+---
+<Layout title="Page not found | BTCPay Server" description="The page you requested could not be found." noindex>
+<section class="notfound"><div class="wrap section">
+<h1>Page not found.</h1>
+<p class="lead">The page you are looking for moved or does not exist.</p>
+<div class="actions">
+<a class="btn small" href="/">Back to home</a>
+<a class="link" href="/developers/">Developers</a>
+<a class="link" href={guides}>Documentation</a>
+</div>
+</div></section>
+</Layout>
+<style>
+.notfound{background:linear-gradient(180deg,var(--surface) 0%,var(--bg) 100%)}
+.notfound .wrap{min-height:52svh;display:flex;flex-direction:column;justify-content:center}
+</style>

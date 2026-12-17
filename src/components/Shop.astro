@@ -1,0 +1,71 @@
+---
+import {platforms,guides} from '../data/en'
+---
+<section id="online" class="section wrap">
+<div class="head">
+<div>
+<h2>Add bitcoin to your checkout.</h2>
+<p class="lead">Connect your store and mark orders paid automatically.</p>
+</div>
+</div>
+
+<div class="int-grid" id="int-grid">
+{platforms.map(([name,id,href],i)=><a class={'int-card'+(i>=10?' extra':'')} href={new URL(href,guides)}>
+<span class="logo-box"><img width="20" height="20" loading="lazy" src={'/logos/integrations/'+id+'.svg'} alt=""/></span>
+<span>{name}</span>
+</a>)}
+<a class="int-card api-card" href="/developers/#api">
+<span>Custom API</span>
+</a>
+</div>
+<button type="button" class="link show-more" id="more-int" aria-expanded="false">Show all {platforms.length} integrations</button>
+</section>
+<script>
+const btn=document.querySelector<HTMLButtonElement>('#more-int')
+const grid=document.querySelector('#int-grid')
+if(btn&&grid){
+ const label=btn.textContent
+ btn.onclick=()=>{
+  const open=grid.classList.toggle('expanded')
+  btn.setAttribute('aria-expanded',String(open))
+  btn.textContent=open?'Show fewer':label
+ }
+}
+</script>
+<style>
+.head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:32px}
+.head h2{max-width:16ch}
+.head .lead{margin-top:12px}
+.int-grid{
+ display:flex;
+ flex-wrap:wrap;
+ gap:10px;
+}
+.int-card{
+ display:inline-flex;align-items:center;gap:10px;
+ padding:9px 16px 9px 10px;border-radius:999px;
+ background:var(--surface);border:1px solid var(--line);color:var(--ink);
+ font-size:15px;font-weight:560;min-width:0;
+ transition:border-color .15s,background .15s,transform .15s;
+}
+.int-card span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.int-card:hover{border-color:var(--green-border);background:var(--green-soft);transform:translateY(-1px)}
+.api-card{
+ padding:9px 18px;
+ background:var(--green-soft);border-style:dashed;border-color:var(--green-border);color:var(--green-soft-ink);
+}
+.api-card:hover{border-color:var(--green);background:var(--green-soft)}
+.logo-box{
+ display:grid;place-items:center;width:28px;height:28px;border-radius:50%;flex-shrink:0;
+ background:#ffffff;border:1px solid var(--line);padding:4px;
+}
+:global(:root[data-theme="dark"]) .logo-box{border-color:transparent}
+.logo-box img{width:100%;height:100%;object-fit:contain}
+.show-more{display:none;margin-top:16px;font-size:15px}
+@media(max-width:680px){
+ .int-grid{gap:8px}
+ .int-card{padding:8px 13px 8px 8px;font-size:14px}
+ .int-grid:not(.expanded) .extra{display:none}
+ .show-more{display:inline-flex}
+}
+</style>

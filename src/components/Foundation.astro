@@ -1,0 +1,56 @@
+---
+import { sponsors } from '../data/en'
+
+const sizes:Record<string,[number,number]>={
+ spiral:[40,40],
+ opensats:[156,22],
+ tether:[42,34],
+ hrf:[126,42],
+ lunanode:[40,40],
+ walletofsatoshi:[154,30],
+ coincards:[86,42],
+ ivpn:[96,34],
+ unbank:[146,26],
+}
+---
+<section class="wrap section foundation">
+<h2>Foundation supporters</h2>
+<p class="lead">These organizations help fund the people who maintain BTCPay Server.</p>
+<div class="supporters-grid">{sponsors.map(([name,id,domain])=>{
+ const [w,h]=sizes[id]??[110,36]
+ return <a class={'sup-'+id} href={'https://'+domain+'/'} title={name} aria-label={name}>{id==='spiral'?<img src="/logos/supporters/spiral.svg" width={w} height={h} loading="lazy" decoding="async" alt=""/>:<svg aria-hidden="true" width={w} height={h} fill="currentColor"><use href={'/logos/sprite.svg#'+id}/></svg>}</a>
+})}</div>
+<a class="link" href="https://foundation.btcpayserver.org/#membership">Support the Foundation</a>
+</section>
+<style>
+.foundation{text-align:center}.foundation h2{font-size:clamp(34px,3.8vw,56px)}.foundation p{margin-inline:auto}
+.supporters-grid{
+ display:flex;
+ flex-wrap:wrap;
+ justify-content:center;
+ align-items:center;
+ gap:28px 36px;
+ max-width:980px;
+ margin:52px auto;
+}
+.supporters-grid a{
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ flex:0 1 156px;
+ height:48px;
+ color:var(--ink);
+ filter:grayscale(1);
+ opacity:.65;
+ transition:filter .22s,opacity .22s,transform .22s;
+}
+:global(:root[data-theme="dark"]) .supporters-grid a{filter:grayscale(1) brightness(1.8);opacity:.82}
+:global(:root[data-theme="dark"]) .supporters-grid .sup-spiral,
+:global(:root[data-theme="dark"]) .supporters-grid .sup-lunanode{filter:grayscale(1) brightness(3.2);opacity:.88}
+.supporters-grid a:is(:hover,:focus-visible),
+:global(:root[data-theme="dark"]) .supporters-grid a:is(:hover,:focus-visible){filter:none;opacity:1;transform:translateY(-1px)}
+:global(:root[data-theme="dark"]) .supporters-grid .sup-lunanode:is(:hover,:focus-visible){filter:brightness(1.75) saturate(1.2);opacity:1}
+:global(:root[data-theme="dark"]) .supporters-grid .sup-spiral:is(:hover,:focus-visible){filter:brightness(1.35) saturate(1.15);opacity:1}
+.supporters-grid svg,.supporters-grid img{max-height:38px;width:auto;max-width:100%;height:auto}
+@media(max-width:520px){.supporters-grid{gap:20px 24px;margin:36px 0}.supporters-grid a{flex:0 1 124px}}
+</style>

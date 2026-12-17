@@ -1,4 +1,4 @@
-name: Build
+name: Build and Deploy
 
 on:
   push:
@@ -7,35 +7,54 @@ on:
   pull_request:
     branches:
       - master
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      # Checkout and setup
       - name: Checkout
-        uses: actions/checkout@v3
-      - name: Setup
-        uses: actions/setup-node@v3
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
         with:
-          node-version: 18
-      # Install and build
+          node-version: 24
+          cache: npm
       - name: Install
         run: npm ci
-      - name: Build
-        run: |
-          npm run init
-          npm run prod
+      - name: Typecheck
+        run: npm run check
+      - name: Build and verify
+        run: npm run build
         env:
           CI: true
-          TRANSIFEX_TOKEN: ${{ secrets.TRANSIFEX_TOKEN }}
-      # Deploy, limited to the main branch
-      - name: Deploy
-        if: success() && github.ref == 'refs/heads/master'
-        uses: peaceiris/actions-gh-pages@v3
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Configure Pages
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
+        uses: actions/configure-pages@v5
+      - name: Upload artifact
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
+        uses: actions/upload-pages-artifact@v3
         with:
-          publish_dir: ./dist
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          cname: btcpayserver.org
-          user_name: 'github-actions[bot]'
-          user_email: 'github-actions[bot]@users.noreply.github.com'
+          path: ./dist
+
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,94 @@
+---
+import {copy,guides} from '../data/en'
+import Icon from './Icon.astro'
+import QR from './QR.astro'
+---
+<section class="hero">
+<div class="wrap intro">
+<div class="pitch">
+<h1>Accept bitcoin.<br/><em>0%</em> processing fees.</h1>
+<p>{copy.intro}</p>
+<a class="btn" href={guides+'Deployment/'} data-start>Start</a>
+</div>
+<div class="demo">
+<div class="invoice">
+<div class="merchant"><Icon name="coffee" size={24}/>Forma Coffee</div>
+<div class="pay">
+<div class="item">House blend</div>
+<div class="amount">$4.50</div>
+<details><summary>View details <Icon name="down" size={15}/></summary><dl><dt>Order</dt><dd>House blend</dd><dt>Total</dt><dd>$4.50</dd><dt>Invoice</dt><dd>DEMO-104</dd></dl></details>
+<div class="codes"><QR kind="Bitcoin"/></div>
+<div class="addr"><span>Address</span><code>bc1q4ksvvsh3…m9vk36cxt3</code></div>
+<button class="simulate">Simulate payment</button>
+</div>
+<div class="success" hidden>
+<span class="tick"><Icon name="check" size={44}/></span>
+<h3 role="status">Invoice paid</h3>
+<dl><dt>Order</dt><dd>House blend</dd><dt>Paid with</dt><dd id="rail">Bitcoin</dd><dt>Total paid</dt><dd>$4.50</dd></dl>
+<button class="again">Start again</button>
+</div>
+</div>
+</div>
+</div>
+</section>
+<script>
+const invoice=document.querySelector<HTMLElement>('.invoice')!
+const pay=invoice.querySelector<HTMLElement>('.pay')!
+const receipt=invoice.querySelector<HTMLElement>('.success')!
+const simulate=invoice.querySelector<HTMLButtonElement>('.simulate')!
+const again=invoice.querySelector<HTMLButtonElement>('.again')!
+simulate.onclick=()=>{
+ simulate.disabled=true
+ simulate.textContent='Receiving payment…'
+ pay.classList.add('sending')
+ setTimeout(()=>{
+  pay.hidden=true;receipt.hidden=false
+  if(!document.querySelector('dialog[open]'))again.focus({preventScroll:true})
+ },matchMedia('(prefers-reduced-motion: reduce)').matches?0:850)
+}
+again.onclick=()=>{
+ pay.classList.remove('sending');pay.hidden=false;receipt.hidden=true
+ simulate.disabled=false;simulate.textContent='Simulate payment'
+ invoice.querySelector('details')!.open=false;simulate.focus({preventScroll:true})
+}
+</script>
+<style>
+.hero{
+ overflow:clip;position:relative;isolation:isolate;
+ background:linear-gradient(180deg,var(--bg) 0%,var(--surface) 100%);
+}
+.intro{display:grid;grid-template-columns:58% 42%;align-items:center;min-height:clamp(640px,78svh,840px);padding-block:52px 68px}
+h1{font-size:clamp(45px,5.25vw,80px);letter-spacing:-.055em;font-weight:720;line-height:1.04;color:var(--ink)}
+em{font-style:normal;color:var(--green)}
+.pitch p{margin-block:28px 36px;max-width:35ch;line-height:1.48;font-size:clamp(19px,1.65vw,24px);letter-spacing:-.028em;color:var(--body)}
+.pitch .btn{font-size:clamp(18px,1.4vw,21px);padding:15px 32px;gap:12px}
+.demo{width:min(100%,clamp(330px,28vw,400px));justify-self:center;position:relative;text-align:center;--qr:clamp(196px,16.5vw,242px)}
+.invoice{border-radius:20px;padding:clamp(22px,2vw,28px);border:1px solid var(--card-border);background:var(--card-bg);box-shadow:var(--card-shadow)}
+.merchant,summary,.tick{display:flex;align-items:center;justify-content:center;gap:8px}
+.merchant{font-weight:650;font-size:18px;letter-spacing:-.03em;margin-bottom:10px;color:var(--ink)}
+.item{font-size:13.5px;color:var(--muted);margin-bottom:2px}
+.amount{font-size:clamp(34px,2.9vw,42px);font-weight:700;letter-spacing:-.05em;line-height:1.18;color:var(--ink)}
+summary{font-size:14px;font-weight:560;width:fit-content;margin:6px auto 16px;color:var(--green);padding:3px}
+details[open] :global(svg){transform:rotate(180deg)}
+dl{display:grid;grid-template-columns:auto auto;gap:9px;font-size:14px;border-block:1px solid var(--line);margin:12px 0 16px;padding:12px 0}
+dt{text-align:left;color:var(--body)}dd{text-align:right;font-weight:570;color:var(--ink)}
+.addr{
+ display:flex;align-items:center;justify-content:space-between;gap:10px;
+ margin-top:16px;padding:9px 12px;border-radius:10px;
+ background:var(--surface);border:1px solid var(--line);
+ text-align:left;
+}
+.addr span{font-size:11px;font-weight:640;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);flex-shrink:0}
+.addr code{font-size:12.5px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.simulate{border:1px solid transparent;background:var(--accent-btn);color:#ffffff;border-radius:999px;width:100%;padding:12px;font-weight:620;margin-top:14px;transition:background .15s}
+.simulate:hover{background:var(--accent-btn-hover)}
+.again{border:1px solid var(--border);background:var(--surface);color:var(--ink);border-radius:999px;width:100%;padding:11px;font-weight:580;margin-top:14px;transition:background .15s,border-color .15s}
+.again:hover{background:var(--surface-2);border-color:var(--ink)}
+.sending .codes{opacity:.22;transform:scale(.92);transition:all .55s}
+.success{display:flex;flex-direction:column;justify-content:center;min-height:calc(var(--qr) + 190px)}
+.tick{width:84px;height:84px;margin:0 auto 20px;background:var(--green-soft);border:1px solid var(--green-border);border-radius:50%;color:var(--green);animation:pop .45s}
+@keyframes pop{from{transform:scale(.55);opacity:0}}
+.success dl{margin-block:24px;font-size:16px}
+@media(min-width:761px) and (max-width:980px){h1{font-size:5.2vw}.pitch p{max-width:32ch}.invoice{padding:20px}.demo{--qr:175px}}
+@media(max-width:760px){.intro{grid-template-columns:1fr;gap:22px;padding-block:24px 36px;min-height:0}.pitch{max-width:520px;justify-self:center}.pitch p{font-size:17px;margin-block:12px 18px}.pitch .btn{font-size:16px;padding:11px 24px}.demo{--qr:156px}.invoice{padding:16px 18px;border-radius:18px}.merchant{font-size:17px;margin-bottom:6px}.amount{font-size:30px}summary{margin:4px auto 12px}.addr{margin-top:12px;padding:7px 10px}.simulate,.again{margin-top:10px;padding:10px}.success{min-height:calc(var(--qr) + 150px)}h1{font-size:clamp(32px,8.8vw,48px)}}
+</style>

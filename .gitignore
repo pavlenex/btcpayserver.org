@@ -4,3 +4,9 @@
 /github
 .env
 .idea
+
+.astro/
+test-results/
+playwright-report/
+.lighthouseci/
+.DS_Store

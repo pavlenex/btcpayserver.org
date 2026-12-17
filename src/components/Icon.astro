@@ -1,0 +1,14 @@
+---
+const paths={
+ down:'m6 9 6 6 6-6', next:'m9 6 6 6-6 6', close:'M5 5l14 14M19 5 5 19', menu:'M3 8h18M3 16h18',
+ coffee:'M3 7h14v8a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5zM17 8h2a3 3 0 0 1 0 6h-2M6 3h.1M10 3h.1M14 3h.1',
+ check:'m4 12 5 5L20 6',play:'M6 4v16l13-8z',copy:'M9 9h12v12H9zM4 15H3V3h12v1',delete:'M9 5h13v14H9l-7-7zM12 9l6 6m0-6-6 6',
+ server:'M3 4h18v6H3zM3 14h18v6H3zM6 7h1m-1 10h1',chip:'M5 5h14v14H5zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3M9 9h6v6H9z',
+ code:'m7 6-6 6 6 6m10-12 6 6-6 6M14 3l-4 18', plus:'M4 12h16M12 4v16',
+ sun:'M12 3v2m0 14v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M3 12h2m14 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0z',
+ moon:'M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a6.5 6.5 0 0 0 11 11z'
+}
+interface Props{name:keyof typeof paths; size?:number}
+const {name,size=18}=Astro.props
+---
+<svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill={name==='play'?'currentColor':'none'} stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d={paths[name]}/></svg>

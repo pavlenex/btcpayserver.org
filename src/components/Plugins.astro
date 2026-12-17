@@ -1,0 +1,176 @@
+---
+import Icon from './Icon.astro'
+import PluginBuilder from './PluginBuilder.astro'
+import {plugins,template,guides} from '../data/en'
+const pieces=[
+ {name:'Blink',body:'Lightning via Blink wallet',cls:'plug-r plug-b z6'},
+ {name:'Shopify',body:'Sync store orders',cls:'plug-r plug-b z5'},
+ {name:'Pix',body:'Local payments in Brazil',cls:'plug-r plug-b z4'},
+ {name:'Dynamic Reports',body:'Custom sales exports',cls:'plug-b z3'},
+ {name:'Open Patron',body:'Recurring memberships',cls:'plug-r plug-b z5'},
+ {name:'Prism',body:'Split incoming payments',cls:'plug-r plug-b z4'},
+ {name:'Boltz',body:'Non-custodial swaps',cls:'plug-r plug-b z3'},
+ {name:'Nostr Zaps',body:'Zaps & NIP-05 identity',cls:'plug-b z2'},
+ {name:'TicketTailor',body:'Event ticket checkout',cls:'plug-r z4'},
+ {name:'Breez',body:'Mobile Lightning node',cls:'plug-r z3'},
+ {name:'SideShift',body:'Multi-asset checkout',cls:'plug-r z2'},
+ {name:'LNbank',body:'Custodial Lightning wallets',cls:'z1'},
+]
+---
+<section class="section toolbox">
+<div class="wrap">
+<div class="head">
+<div>
+<h2>Snap in what your store needs.</h2>
+<p class="lead">Extend BTCPay with community plugins or build your own in .NET.</p>
+</div>
+<a href={plugins} class="link">All plugins</a>
+</div>
+
+<div class="build-hero">
+<div>
+<h3>Build your own plugin</h3>
+<p>Add custom payment methods, reports, webhooks or store workflows with the official .NET template or AI brief.</p>
+</div>
+<div class="build-actions">
+<a href="/developers/#build" class="btn small" data-open-plugin>Build a plugin</a>
+</div>
+</div>
+
+<div class="puzzle-board" id="plugin-board">
+{pieces.map(({name,body,cls},i)=><a href={plugins} class={'piece '+cls+(i>=6?' extra':'')}>
+<h3>{name}</h3>
+<p>{body}</p>
+</a>)}
+</div>
+<button type="button" class="link show-more" id="more-plugins" aria-expanded="false">Show all {pieces.length} plugins</button>
+</div>
+</section>
+<dialog id="plugin-modal" aria-labelledby="plugin-modal-title">
+<div class="pmodal">
+<div class="ptop">
+<h2 id="plugin-modal-title">Build a plugin</h2>
+<button class="dismiss" aria-label="Close plugin builder"><Icon name="close"/></button>
+</div>
+<p class="pnote">Describe what you want to add, pick the parts of BTCPay you need, and copy the brief into your coding agent.</p>
+<PluginBuilder/>
+<div class="pfoot">
+<a class="link" href={template} target="_blank" rel="noopener noreferrer">Plugin template</a>
+<a class="link" href={guides+'Developers/plugins/'} target="_blank" rel="noopener noreferrer">Developer guide</a>
+</div>
+</div>
+</dialog>
+<script>
+const pbtn=document.querySelector<HTMLButtonElement>('#more-plugins')
+const board=document.querySelector('#plugin-board')
+if(pbtn&&board){
+ const label=pbtn.textContent
+ pbtn.onclick=()=>{
+  const open=board.classList.toggle('expanded')
+  pbtn.setAttribute('aria-expanded',String(open))
+  pbtn.textContent=open?'Show fewer':label
+ }
+}
+</script>
+<style>
+.toolbox{
+ background:var(--surface);
+ border-block:1px solid var(--line);
+}
+.head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:28px}
+.head .lead{margin-top:12px}
+.build-hero{
+ display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;
+ padding:24px 28px;margin-bottom:20px;border-radius:18px;
+ background:var(--green-soft);border:1.5px solid var(--green-border);
+}
+.build-hero h3{font-size:clamp(20px,1.9vw,26px);color:var(--ink);margin-bottom:6px}
+.build-hero p{font-size:15.5px;color:var(--body);max-width:56ch;line-height:1.45}
+.build-actions{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.build-actions .btn{background:var(--accent-btn);color:#ffffff}
+.build-actions .btn:hover{background:var(--accent-btn-hover)}
+.puzzle-board{
+ display:grid;
+ grid-template-columns:repeat(4,minmax(0,1fr));
+ border:1px solid var(--border);
+ border-radius:20px;
+ overflow:hidden;
+ background:var(--bg-elevated);
+ box-shadow:var(--card-shadow);
+}
+.piece{
+ --piece-bg:var(--bg-elevated);
+ position:relative;
+ display:flex;
+ flex-direction:column;
+ justify-content:center;
+ padding:18px 20px;
+ min-height:92px;
+ background:var(--piece-bg);
+ border-right:1px solid var(--border);
+ border-bottom:1px solid var(--border);
+ transition:background .15s;
+}
+a.piece:hover{--piece-bg:var(--surface)}
+a.piece:hover h3{color:var(--green)}
+.z1{z-index:1}.z2{z-index:2}.z3{z-index:3}.z4{z-index:4}.z5{z-index:5}.z6{z-index:6}
+.piece:nth-child(4n){border-right:0}
+.piece:nth-child(n+9){border-bottom:0}
+.plug-r::after{
+ content:'';
+ position:absolute;
+ right:-10px;
+ top:50%;
+ transform:translateY(-50%);
+ width:11px;
+ height:22px;
+ border-radius:0 11px 11px 0;
+ background:var(--piece-bg);
+ border:1px solid var(--border);
+ border-left:0;
+ pointer-events:none;
+ transition:background .15s;
+}
+.plug-b::before{
+ content:'';
+ position:absolute;
+ bottom:-10px;
+ left:50%;
+ transform:translateX(-50%);
+ width:22px;
+ height:11px;
+ border-radius:0 0 11px 11px;
+ background:var(--piece-bg);
+ border:1px solid var(--border);
+ border-top:0;
+ pointer-events:none;
+ transition:background .15s;
+}
+.piece h3{font-size:17px;font-weight:640;letter-spacing:-.025em;margin-bottom:4px;transition:color .15s}
+.piece p{font-size:14px;line-height:1.38;color:var(--muted)}
+.show-more{display:none;margin-top:16px;font-size:15px}
+#plugin-modal{width:min(620px,94vw);max-width:100%}
+.pmodal{padding:30px}
+.ptop{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.ptop h2{font-size:clamp(26px,3vw,34px);letter-spacing:-.043em}
+.pnote{font-size:15px;color:var(--body);margin-bottom:20px;line-height:1.45}
+.pfoot{display:flex;flex-wrap:wrap;gap:14px 22px;margin-top:20px;padding-top:16px;border-top:1px solid var(--line);font-size:14.5px}
+@media(max-width:640px){#plugin-modal{width:100%;margin:auto 0 0;border-radius:24px 24px 0 0}.pmodal{padding:22px 18px calc(24px + env(safe-area-inset-bottom))}}
+@media(max-width:1040px){
+ .puzzle-board{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .plug-r::after,.plug-b::before{display:none}
+ .piece{border-right:1px solid var(--border);border-bottom:1px solid var(--border)}
+ .piece:nth-child(2n){border-right:0}
+ .piece:nth-child(n+11){border-bottom:0}
+}
+@media(max-width:600px){
+ .build-hero{padding:20px}
+ .puzzle-board{grid-template-columns:1fr}
+ .piece{border-right:0;min-height:76px;padding:15px 18px}
+ .piece:nth-child(n+11){border-bottom:1px solid var(--border)}
+ .piece:last-child{border-bottom:0}
+ .puzzle-board:not(.expanded) .extra{display:none}
+ .puzzle-board:not(.expanded) .piece:nth-child(6){border-bottom:0}
+ .show-more{display:inline-flex}
+}
+</style>

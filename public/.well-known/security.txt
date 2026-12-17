@@ -1,0 +1,4 @@
+Contact: https://github.com/btcpayserver/btcpayserver/security/advisories/new
+Preferred-Languages: en
+Canonical: https://btcpayserver.org/.well-known/security.txt
+Expires: 2027-11-20T00:00:00.000Z

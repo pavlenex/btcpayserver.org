@@ -1,0 +1,7 @@
+---
+import Icon from './Icon.astro'
+import {videos} from '../data/en'
+interface Props {film:keyof typeof videos; label:string; large?:boolean}
+const {film,label,large}=Astro.props
+---
+<a href={'https://www.youtube.com/watch?v='+videos[film]} data-video={videos[film]} class={large?'btn white':'link'}><Icon name="play" size={15}/>{label}</a>

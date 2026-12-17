@@ -1,0 +1,49 @@
+---
+import font from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url'
+import Icon from './Icon.astro'
+import Start from './Start.astro'
+import {copy,guides} from '../data/en'
+import '../styles/global.css'
+const {title=copy.title,description=copy.intro,noindex=false}=Astro.props
+---
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>{title}</title><meta name="description" content={description}/>
+{noindex?<meta name="robots" content="noindex"/>:<link rel="canonical" href={new URL(Astro.url.pathname,Astro.site)}/>}
+<meta name="referrer" content="strict-origin-when-cross-origin"/>
+<meta property="og:title" content={title}/><meta property="og:description" content={description}/>
+<meta property="og:image" content={new URL('/media/community-1500.webp',Astro.site)}/>
+<link rel="icon" href="/favicon.ico"/><link rel="apple-touch-icon" href="/apple-touch-icon.png"/>
+<link rel="preload" as="font" type="font/woff2" crossorigin href={font}/>
+</head>
+<body>
+<a href="#main" class="skip">Skip to content</a>
+<header class="mast"><div class="wrap bar">
+<a class="brand" href="/"><img src="/mark.svg" alt="" width="24" height="42"/>BTCPay Server</a>
+<nav id="links" aria-label="Main">{copy.nav.map(([label,href])=><a href={href} aria-current={Astro.url.pathname===href?'page':undefined}>{label}</a>)}<a class="small-only" href={guides}>Docs</a></nav>
+<a class="docs" href={guides}>Docs</a>
+<button id="theme" class="theme-toggle" type="button" aria-label="Toggle color theme"><span class="icon-sun"><Icon name="sun" size={18}/></span><span class="icon-moon"><Icon name="moon" size={18}/></span></button>
+<a class="btn small" href={guides+'Deployment/'} data-start>Start</a>
+<button id="menu" class="small-only" aria-label="Menu" aria-controls="links" aria-expanded="false"><Icon name="menu" size={24}/></button>
+</div></header>
+<main id="main"><slot/></main>
+<footer><div class="wrap">
+<div class="finish"><h2>Accept bitcoin today.</h2><a class="btn" href={guides+'Deployment/'} data-start>Start</a></div>
+<div class="foot-grid">
+<div class="foot-brand">
+<a class="brand" href="/"><img src="/mark.svg" alt="" width="19" height="34"/>BTCPay Server</a>
+<p>Free, open-source Bitcoin payment processor with 0% processing fees.</p>
+</div>
+{copy.footer.map(([group,links])=><div class="foot-col">
+<h3>{group}</h3>
+<ul class="foot-links">{links.map(([label,href])=><li><a href={href}>{label}</a></li>)}</ul>
+</div>)}
+</div>
+</div></footer>
+<Start/>
+<dialog id="video" aria-label="Video player"><button class="dismiss" aria-label="Close video"><Icon name="close"/></button><div id="player"></div><a id="watch" href="https://www.youtube.com/">Watch on YouTube</a></dialog>
+<script>import '../scripts/theme'</script>
+<script>import '../scripts/common'</script>
+</body></html>

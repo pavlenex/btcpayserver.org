@@ -1,0 +1,193 @@
+---
+import {hosts, guides, type Host} from '../data/en'
+import Icon from './Icon.astro'
+const issue=new URL('https://github.com/btcpayserver/btcpayserver.org/issues/new')
+issue.searchParams.set('title','List a BTCPay host: ')
+issue.searchParams.set('body','Public information only. Never include credentials.\n\nProvider name:\nWebsite and signup URL:\nHosting country:\nPrice and terms:\nLightning support:\nOther features:\nPublic support contact:\n')
+const options=[
+ {name:'Deploy with AI',icon:'code',steps:[],guide:'Docker/installation/'},
+ {name:'Install on my server',icon:'server',steps:['Prepare a dedicated Linux server.','Point a domain to the server.','Install BTCPay with Docker.'],guide:'Docker/installation/'},
+ {name:'Install on my Bitcoin node',icon:'chip',steps:[],guide:'Deployment/Hardware/'}
+] as const
+const vpsProviders=[
+ {name:'LunaNode',logo:'/logos/supporters/lunanode.svg',href:'https://www.lunanode.com/'},
+ {name:'Contabo',logo:'/logos/managed/contabo.svg',href:'https://contabo.com/'},
+ {name:'Comet Cash',logo:'/logos/managed/cometcash.svg',href:'https://dashboard.cometcash.com/'},
+ {name:'Elestio',logo:'/logos/managed/elestio.svg',href:'https://elest.io/open-source/btcpay'}
+] as const
+const hardwareNodes=[
+ {name:'Umbrel',logo:'/logos/hardware/umbrel.svg',href:'https://apps.umbrel.com/app/btcpay-server'},
+ {name:'Start9',logo:'/logos/hardware/start9.svg',href:'https://marketplace.start9.com/'},
+ {name:'Nodl',logo:'/logos/hardware/nodl.svg',href:'https://www.nodl.eu/'},
+ {name:'RaspiBlitz',logo:'/logos/hardware/raspiblitz.svg',href:'https://raspiblitz.org/'}
+] as const
+const listings:Host[]=hosts
+for(const h of listings){
+ if(!h.name||!h.country||!h.flag||!['Free','Paid'].includes(h.price)||!h.info)throw Error('Missing host details')
+ if(h.signup){const url=new URL(h.signup);if(url.protocol!=='https:'||url.username||url.password)throw Error('Invalid signup URL')}
+}
+---
+<dialog id="start" aria-labelledby="start-title">
+<div class="chooser">
+<div class="topline"><h2 id="start-title">Choose a host</h2><button class="dismiss" aria-label="Close setup"><Icon name="close"/></button></div>
+<div class="modes" role="group" aria-label="Hosting options">
+<button aria-pressed="true" aria-controls="hosted">Hosted</button><button aria-pressed="false" aria-controls="self">Self-host</button>
+</div>
+<section id="hosted" aria-label="Providers">
+<p class="intro-note">Create a store on an existing BTCPay Server. No installation required.</p>
+<div class="list-head">
+<h3>Shared BTCPay Server</h3>
+<div class="price-tabs" role="group" aria-label="Price" data-filter="price">
+<button type="button" data-value="" aria-pressed="true">All</button>
+<button type="button" data-value="Free" aria-pressed="false">Free</button>
+<button type="button" data-value="Paid" aria-pressed="false">Paid</button>
+</div>
+</div>
+<div class="host-list">
+{listings.map(h=><details data-country={h.country} data-price={h.price}>
+<summary><strong><span aria-hidden="true">{h.flag}</span> {h.name}</strong><span>{h.country}</span><span>{h.price}</span><Icon name="next"/></summary>
+<p>{h.info}</p>
+{h.signup?<a href={h.signup} class="link" target="_blank" rel="noopener noreferrer">Visit {new URL(h.signup).hostname}</a>:<p>Demo listing. Signups are closed.</p>}
+</details>)}
+</div>
+<div hidden id="empty" role="status">No matches. <button class="link">Clear filters</button></div>
+<p class="hint">A shared host runs the server for you, so pick a provider you trust. <a href={guides+'Deployment/ThirdPartyHosting/'}>What to check</a></p>
+<div class="host-links">
+<a class="link" href="https://directory.btcpayserver.org/" target="_blank" rel="noopener noreferrer">Browse full directory</a>
+<a class="link" href={issue.href} target="_blank" rel="noopener noreferrer">List your host</a>
+</div>
+<div class="managed-block">
+<h3>Managed BTCPay Server</h3>
+<p class="intro-note">Dedicated cloud server with updates and backups handled for you.</p>
+<div class="logo-grid">
+{vpsProviders.map(p=><a class="logo-card" href={p.href} target="_blank" rel="noopener noreferrer">
+<img src={p.logo} width="28" height="28" alt=""/>
+<span>{p.name}</span>
+</a>)}
+</div>
+<div class="actions"><a class="link" href={guides+'Deployment/webdeployment/'}>Web deployment guides</a></div>
+</div>
+</section>
+<section id="self" hidden aria-label="Installation options">
+<div class="choices">{options.map(({name,icon},i)=><button aria-pressed={i===0?'true':'false'} aria-controls={'option'+i}><Icon name={icon} size={20}/>{name}<Icon name="next" size={16}/></button>)}</div>
+<div class="instructions">
+<button id="back" class="link">All options</button>
+{options.map(({name,steps,guide},i)=><div id={'option'+i} hidden={i!==0}>
+<h3 tabindex="-1">{name}</h3>
+{i===0?<>
+<p>Enter your domain and copy the setup prompt into Claude, Codex or any coding agent.</p>
+<div class="ai-box">
+<label for="domain">Server domain</label>
+<input id="domain" maxlength="253" placeholder="pay.example.com" autocomplete="off" spellcheck="false"/>
+<p id="agent-error" role="status" hidden>Enter a domain such as pay.example.com.</p>
+<button class="btn small ai-copy" aria-live="polite" data-copy="agent-prompt">Copy agent prompt</button>
+</div>
+<div class="ai-extra">
+<label>Payment methods<select id="methods"><option>Bitcoin and Lightning</option><option>Bitcoin only</option></select></label>
+<details><summary class="link">Review prompt <Icon name="down"/></summary><pre id="agent-prompt"></pre></details>
+</div>
+</>:i===2?<>
+<p>Install BTCPay Server from your Bitcoin node’s app store.</p>
+<div class="logo-grid">
+{hardwareNodes.map(n=><a class="logo-card" href={n.href} target="_blank" rel="noopener noreferrer">
+<img src={n.logo} width="28" height="28" alt=""/>
+<span>{n.name}</span>
+</a>)}
+</div>
+<div class="actions"><a class="link" href={guides+guide}>Hardware guides</a></div>
+</>:<>
+<ol>{steps.map(step=><li>{step}</li>)}</ol>
+<details><summary class="link">Docker commands <Icon name="down"/></summary>
+<p>On a fresh server, review these commands and replace the example domain. Run as root.</p>
+<pre id="commands">{'git clone https://github.com/btcpayserver/btcpayserver-docker\ncd btcpayserver-docker\nexport BTCPAY_HOST="pay.example.com"\nexport NBITCOIN_NETWORK="mainnet"\nexport BTCPAYGEN_CRYPTO1="btc"\nexport BTCPAYGEN_REVERSEPROXY="nginx"\n. ./btcpay-setup.sh -i'}</pre>
+<button class="link" data-copy="commands" aria-live="polite">Copy commands</button></details>
+<span hidden id={'steps'+i}>{steps.join('\n')+'\n'+guides+guide}</span>
+<div class="actions"><a class="btn small" href={guides+guide}>Open guide</a><button class="link" data-copy={'steps'+i} aria-live="polite">Copy steps</button></div>
+</>}
+</div>)}
+</div>
+<p class="hint">BTCPay charges no processing fees. Hosting and network costs can apply.</p>
+</section>
+</div>
+</dialog>
+<script>import '../scripts/start'</script>
+<style>
+#start{width:min(610px,94vw);max-width:100%;transition:width .18s}#start:has(#self:not([hidden])){width:min(780px,94vw)}
+.chooser{padding:30px}
+.topline,.modes,summary,.choices button{display:flex;align-items:center}
+.topline{justify-content:space-between;margin-bottom:22px}
+h2{font-size:clamp(26px,3vw,34px);letter-spacing:-.043em}
+.modes{padding:4px;background:var(--surface-2);border:1px solid var(--line);border-radius:14px;margin-bottom:18px}
+.modes button{flex:1;padding:10px;font-weight:620;border-radius:11px;color:var(--body);transition:background .15s,color .15s}
+.modes [aria-pressed=true]{background:var(--btn-bg);color:var(--btn-ink);box-shadow:0 2px 8px rgb(0 0 0 / .16)}
+.intro-note{font-size:15px;color:var(--body);margin-bottom:16px;line-height:1.45}
+.list-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 0 8px}
+.list-head h3,.managed-block h3{font-size:15px;font-weight:650;letter-spacing:-.02em;color:var(--ink)}
+.managed-block{margin-top:22px;padding-top:20px;border-top:1px solid var(--line)}
+.managed-block .intro-note{margin:4px 0 12px;font-size:14.5px;color:var(--muted)}
+.price-tabs{display:inline-flex;gap:4px}
+.price-tabs button{
+ padding:4px 10px;border-radius:8px;font-size:13.5px;font-weight:560;
+ color:var(--muted);transition:background .15s,color .15s;
+}
+.price-tabs button:hover{color:var(--ink)}
+.price-tabs button[aria-pressed=true]{background:var(--green-soft);color:var(--green-soft-ink)}
+.hint{font-size:14.5px;margin:16px 0 10px;line-height:1.45}.hint a{text-decoration:underline}
+.host-list{max-height:230px;overflow-y:auto;border-top:1px solid var(--line)}
+#hosted details{border-bottom:1px solid var(--line);padding:0 4px}
+#hosted summary{display:grid;grid-template-columns:1.25fr .95fr .4fr 18px;gap:6px;padding:13px 0;color:var(--ink)}
+summary strong{font-weight:620;display:flex;gap:10px;align-items:center}
+summary strong span{font-size:20px;line-height:1}
+#hosted details[open] svg:first-of-type{transform:rotate(90deg)}
+#hosted details p,#hosted details a,#empty{margin-bottom:12px;font-size:15px}
+.host-links{display:flex;flex-wrap:wrap;gap:12px 22px;margin-top:6px;font-size:15px}
+#self{display:grid;grid-template-columns:238px minmax(0,1fr)}
+#self .hint{grid-column:1/-1;margin-bottom:0}
+.choices{padding-right:18px;border-right:1px solid var(--line)}
+.choices button{gap:10px;padding:12px;width:100%;border-radius:11px;font-size:15px;font-weight:560;text-align:left;white-space:nowrap;color:var(--body);transition:background .15s,color .15s}
+.choices button:hover{color:var(--ink);background:var(--surface)}
+.choices button :global(svg:first-child){color:var(--green)}
+.choices button :global(svg:last-child),#back{display:none}
+.choices [aria-pressed=true]{background:var(--green-soft);color:var(--green-soft-ink);border:1px solid var(--green-border)}
+.instructions{padding:4px 0 8px 26px}
+.instructions h3{font-size:24px;margin-bottom:10px}
+ol{padding-left:22px}li{margin-block:10px;color:var(--body);font-size:15px}li::marker{font-weight:600;color:var(--green)}
+.instructions p,.instructions label{font-size:15px;margin:10px 0;display:block;color:var(--body)}
+.instructions select,.instructions input{font-size:16px;margin-top:6px}
+.instructions details{margin:14px 0}
+.ai-box{
+ margin-top:16px;padding:16px;border-radius:14px;
+ background:var(--green-soft);border:1px solid var(--green-border);
+}
+.ai-box label{margin:0 0 6px;font-size:14px;font-weight:620;color:var(--green-soft-ink)}
+.ai-box input{margin-top:0}
+.ai-copy{
+ width:100%;margin-top:12px;padding:12px 18px;font-size:15px;
+ background:var(--accent-btn);color:#ffffff;
+}
+.ai-copy:hover{background:var(--accent-btn-hover)}
+.ai-extra{margin-top:14px}
+.ai-extra label{font-size:14px;color:var(--muted)}
+.logo-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0 4px}
+.logo-card{
+ display:flex;align-items:center;gap:10px;
+ padding:12px 13px;border-radius:12px;
+ background:var(--surface);border:1px solid var(--line);color:var(--ink);
+ font-size:15px;font-weight:580;min-width:0;
+ transition:border-color .15s,background .15s;
+}
+.logo-card:hover{border-color:var(--border);background:var(--surface-2)}
+.logo-card img{width:28px;height:28px;border-radius:7px;object-fit:contain;flex-shrink:0}
+.logo-card span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+pre{margin-block:12px;max-height:180px;overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px;color:var(--ink)}
+@media(max-width:640px){
+#start,#start:has(#self:not([hidden])){width:100%;margin:auto 0 0;border-radius:24px 24px 0 0}
+.chooser{padding:22px 18px calc(24px + env(safe-area-inset-bottom))}
+#hosted summary{font-size:14px;grid-template-columns:1.12fr 1fr .45fr 15px}
+summary strong{gap:6px}summary strong span{font-size:20px}
+#self{display:block}.instructions,.drill .choices{display:none}
+.choices{border:none;padding:0}.choices button :global(svg:last-child){display:block;margin-left:auto}
+.drill .instructions{display:block;padding:0}#back{display:block;margin-bottom:16px}
+}
+@media(max-width:420px){.logo-grid{grid-template-columns:1fr}}
+</style>

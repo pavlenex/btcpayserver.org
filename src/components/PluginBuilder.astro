@@ -1,0 +1,26 @@
+---
+interface Props { inline?: boolean }
+const { inline = false } = Astro.props
+const features=['Store settings','Invoice events','REST API','Reports','Checkout UI','Scheduled tasks']
+---
+<div class={inline?'builder':'builder modal-builder'} data-plugin-builder>
+<label for="idea">What should your plugin do?</label>
+<textarea id="idea" rows="3" maxlength="600" placeholder="Send a daily sales summary to the store owner." autocomplete="off"></textarea>
+<fieldset><legend>What will it use?</legend>
+{features.map((name,i)=><label><input type="checkbox" checked={i===0} value={name}/>{name}</label>)}</fieldset>
+<button type="button" class="btn small" id="generate" data-generate>Create prompt</button>
+<div id="brief" data-brief hidden><pre id="prompt" tabindex="0"></pre>
+<button type="button" class="link" data-copy="prompt" aria-live="polite">Copy prompt</button></div>
+</div>
+<script>import '../scripts/plugin-builder'</script>
+<style>
+.builder{padding:clamp(20px,3vw,40px);background:var(--surface);border:1px solid var(--line);border-radius:24px}
+.modal-builder{padding:0;background:none;border:0;border-radius:0}
+textarea{margin-top:10px;resize:vertical;font-weight:420}
+fieldset{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:0;gap:12px 14px;padding:0;margin:18px 0 24px}
+label,legend{font-weight:620;color:var(--ink)}legend{padding:0;margin-bottom:12px}
+fieldset label{display:flex;align-items:center;font-size:15px;gap:9px;font-weight:470;color:var(--body)}
+input{width:18px;height:18px;accent-color:var(--green);margin:0}
+#prompt{margin:20px 0 10px;max-height:240px;overflow:auto;background:var(--input-bg);border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:14px}
+@media(max-width:460px){fieldset{grid-template-columns:1fr}}
+</style>

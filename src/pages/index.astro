@@ -1,0 +1,102 @@
+---
+import Layout from '../components/Layout.astro'
+import Hero from '../components/Hero.astro'
+import Shop from '../components/Shop.astro'
+import Terminal from '../components/Terminal.astro'
+import Video from '../components/Video.astro'
+import Picture from '../components/Picture.astro'
+import Foundation from '../components/Foundation.astro'
+import Plugins from '../components/Plugins.astro'
+import Ambassadors from '../components/Ambassadors.astro'
+import {stories,blog} from '../data/en'
+
+const users=[
+ {name:'Tesla',id:'tesla',href:'https://x.com/elonmusk/status/1374619934278144002',w:132,h:18,title:'Elon Musk on Tesla running internal & open-source Bitcoin payment software'},
+ {name:'Namecheap',id:'namecheap',href:blog+'namecheap/',w:136,h:25},
+ {name:'Unbank',id:'unbank',href:blog+'unbank/',w:148,h:26},
+ {name:'BTC Inc',id:'btcinc',href:blog+'btcinc/',w:96,h:21},
+ {name:'BTC Prague',id:'btcprague',href:'#prague',w:122,h:26},
+]
+---
+<Layout>
+<Hero/>
+<div class="proof wrap">
+<span>Who uses BTCPay?</span>
+<div class="proof-logos">
+{users.map(({name,id,href,w,h,title})=><a class={'u-'+id} href={href} title={title??name} aria-label={name}><svg aria-hidden="true" width={w} height={h} fill="currentColor"><use href={'/logos/sprite.svg#'+id}/></svg></a>)}
+</div>
+</div>
+<Shop/>
+<Terminal/>
+<section id="prague">
+<Picture id="prague" alt="A vendor with a handheld terminal at BTC Prague" wide/>
+<div class="wrap">
+<div class="prague-copy">
+<h2>25 merchants.<br/>7,079 payments.<br/>One Bitcoin conference.</h2>
+<p>At BTC Prague, vendors used BTCPay on handheld Sunmi V2 terminals to take Lightning payments.</p>
+<div class="actions"><Video film="prague" label="Watch the film" large/><a class="link" href={blog+'btcprague/'}>Read the case study</a></div>
+</div>
+</div>
+</section>
+<section class="wrap section cases">
+<div class="cases-head">
+<h2>Bitcoin at work</h2>
+<a class="link" href="https://blog.btcpayserver.org/category/case-studies/">All case studies</a>
+</div>
+<div class="story-grid">{stories.map(([name,metric,detail,slug,id])=><a href={blog+slug+'/'}>
+<div class="thumb"><Picture id={id} alt=""/></div>
+<span class="merchant">{name}</span>
+<h3>{metric}</h3>
+<p>{detail}</p></a>)}</div>
+</section>
+<Plugins/>
+<Ambassadors/>
+<section class="wrap section two community">
+<figure><Picture id="community" alt="Contributors gathered for BTCPay Day" wide/></figure>
+<div><h2>Built in the open.</h2><p class="lead">Hundreds of contributors write code, translate the checkout and help merchants accept bitcoin around the world.</p>
+<div class="actions"><a class="link" href="/about/">Meet the contributors</a></div></div>
+</section>
+<Foundation/>
+</Layout>
+<style>
+.proof{display:flex;align-items:center;justify-content:space-between;border-block:1px solid var(--line);padding-block:26px;gap:24px;flex-wrap:wrap}
+.proof span{font-size:14px;color:var(--muted);white-space:nowrap}
+.proof-logos{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;justify-items:center;flex:1;gap:16px 24px;max-width:920px}
+.proof-logos a{display:flex;align-items:center;justify-content:center;width:100%;height:36px;color:var(--ink);filter:grayscale(1);opacity:.72;transition:filter .22s,opacity .22s}
+:global(:root[data-theme="dark"]) .proof-logos a{opacity:.82;filter:grayscale(1) brightness(1.35)}
+:global(:root[data-theme="dark"]) .proof-logos .u-tesla,
+:global(:root[data-theme="dark"]) .proof-logos .u-unbank{filter:grayscale(1) brightness(2.1);opacity:.86}
+.proof-logos a:is(:hover,:focus-visible),
+:global(:root[data-theme="dark"]) .proof-logos a:is(:hover,:focus-visible){filter:none;opacity:1}
+.proof-logos :global(svg){max-height:26px;width:auto;max-width:100%;height:auto}
+.proof-logos .u-btcinc :global(svg){max-height:21px}
+.cases-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.cases a:hover h3{color:var(--green)}
+#prague{position:relative;isolation:isolate;overflow:hidden;color:white;background:#080e0b}
+#prague :global(img),#prague::before{position:absolute;inset:0;z-index:-2}
+#prague::before{content:'';z-index:-1;background:linear-gradient(270deg,rgb(4 10 7 / .94),rgb(4 9 7 / .68) 52%,rgb(4 9 7 / .12) 95%)}
+#prague .wrap{padding-block:clamp(90px,11vw,190px)}
+.prague-copy{margin-left:auto;max-width:560px}
+#prague h2{color:#ffffff}
+#prague p{font-size:clamp(18px,1.5vw,23px);max-width:42ch;color:#e6efe9;margin-top:24px}
+#prague .link{color:#ffffff;position:relative;z-index:2}
+#prague :global([data-video]){position:static}
+#prague :global([data-video])::after{content:'';position:absolute;inset:0;z-index:1}
+.story-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;margin-top:36px}
+.story-grid .thumb,.community figure{aspect-ratio:1.28;overflow:hidden;border-radius:18px;background:var(--surface);border:1px solid var(--line)}
+.story-grid a :global(img){transition:transform .4s}
+.story-grid a:hover :global(img){transform:scale(1.035)}
+.story-grid .merchant{display:block;font-size:14px;font-weight:580;color:var(--muted);margin:16px 0 4px}
+.story-grid h3{font-size:clamp(22px,2vw,30px);margin:0 0 4px;transition:color .16s}
+.story-grid p{font-size:15px;color:var(--body)}
+.community{border-bottom:1px solid var(--line)}
+.community figure{aspect-ratio:1.83}
+@media(max-width:980px){.story-grid{grid-template-columns:1fr 1fr;gap:32px 18px}.proof span{display:none}.proof-logos{max-width:none}}
+@media(max-width:640px){.proof{padding-block:20px}.proof-logos{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+#prague::before{background:linear-gradient(0deg,#060d0aee,#020608aa 55%,transparent)}
+#prague .wrap{padding:200px 0 52px}
+#prague h2{font-size:9.2vw}
+.story-grid{display:flex;overflow:auto;scroll-snap-type:x mandatory;margin-right:calc(-1 * var(--gutter));padding:4px var(--gutter) 18px 4px;margin-top:24px}
+.story-grid a{flex:0 0 83%;scroll-snap-align:start}
+.community figure{order:2}}
+</style>
